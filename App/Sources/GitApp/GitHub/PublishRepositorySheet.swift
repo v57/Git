@@ -69,7 +69,7 @@ struct PublishRepositorySheet: View {
             FormRow(
               "Repository", help: "From \(existing.name)’s address", systemImage: "folder", hue: .indigo
             ) {
-              Text(verbatim: "\(owner)/\(repositoryName)").foregroundStyle(.secondary)
+              Text(verbatim: "\(owner)/\(repositoryName)").foregroundStyle(.kitSecondary)
             }
           } else {
             FormRow("Owner", systemImage: "person", hue: .indigo) {
