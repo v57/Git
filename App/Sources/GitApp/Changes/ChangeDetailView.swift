@@ -69,8 +69,8 @@ struct ChangeDetailView: View {
         .transition(.page)
       case .diff(let file):
         if let change, let loaded {
-          VStack(spacing: 0) {
-            header(change, diff: loaded.diff)
+          // The hunks scroll on under the file's header, the panel's ground fading behind it.
+          Group {
             if loaded.diff.hunks.isEmpty {
               DiffPlaceholder(diff: loaded.diff)
             } else {
@@ -81,6 +81,7 @@ struct ChangeDetailView: View {
               }
             }
           }
+          .kitEdgeBar(.top, ground: .secondary) { header(change, diff: loaded.diff) }
           .id(file)
           .transition(.page)
         }

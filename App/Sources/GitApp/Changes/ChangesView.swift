@@ -16,12 +16,11 @@ struct ChangesScreen: View {
       ChangeDetailView(session: session, state: state)
         .frame(maxHeight: .infinity)
     } pane: {
-      VStack(spacing: 0) {
-        ChangeList(session: session, state: state)
-          .frame(maxHeight: .infinity)
-        CommitComposer(session: session, state: state)
-      }
-      .kitPane(.secondary)
+      // The changes scroll on under the composer, the panel's ground fading behind it.
+      ChangeList(session: session, state: state)
+        .frame(maxHeight: .infinity)
+        .kitEdgeBar(.bottom, ground: .secondary) { CommitComposer(session: session, state: state) }
+        .kitPane(.secondary)
     }
   }
 }

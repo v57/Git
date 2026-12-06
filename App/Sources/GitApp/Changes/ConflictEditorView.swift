@@ -26,16 +26,13 @@ struct ConflictsScreen: View {
         OperationComplete(session: session, state: state, completed: completed)
           .transition(.page)
       } else {
-        VStack(spacing: 0) {
-          banner
-            .padding(KitMetrics.gutter)
-          HStack(alignment: .top, spacing: 0) {
-            fileColumn
-              .frame(width: 280)
-            editor
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
-          }
+        HStack(alignment: .top, spacing: 0) {
+          fileColumn
+            .frame(width: 280)
+          editor
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .kitEdgeBar(.top, ground: .secondary) { banner.padding(KitMetrics.gutter) }
         .transition(.opacity)
       }
     }
@@ -279,13 +276,6 @@ struct ConflictsScreen: View {
       let folder = (path as NSString).deletingLastPathComponent
       ZStack {
       VStack(alignment: .leading, spacing: 0) {
-        (Text(folder.isEmpty ? "" : folder + "/").foregroundStyle(.kitSecondary)
-          + Text((path as NSString).lastPathComponent).fontWeight(.semibold))
-          .kitFont(.mono)
-          .textSelection(.enabled)
-          .padding(.horizontal, 18)
-          .padding(.top, 10)
-          .padding(.bottom, 12)
         if let change {
           switch contents[path] {
           case .blocks(let file):
@@ -333,6 +323,17 @@ struct ConflictsScreen: View {
         } else {
           EmptyState(systemImage: "checkmark", title: "Resolved", message: "This file is resolved and staged.")
         }
+      }
+      // The blocks scroll on under the file's path, the panel's ground fading behind it.
+      .kitEdgeBar(.top, ground: .secondary) {
+        (Text(folder.isEmpty ? "" : folder + "/").foregroundStyle(.kitSecondary)
+          + Text((path as NSString).lastPathComponent).fontWeight(.semibold))
+          .kitFont(.mono)
+          .textSelection(.enabled)
+          .padding(.horizontal, 18)
+          .padding(.top, 10)
+          .padding(.bottom, 12)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
       .id(path)
       .transition(.page)

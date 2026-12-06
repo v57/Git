@@ -126,27 +126,34 @@ struct RepositoryScreen: View {
   }
 
   private var content: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      if model.isRemote {
-        OtherDeviceSecurityBanner().padding(.horizontal, KitMetrics.gutter + 4)
-      }
-      KitSegmented(
-        selection: $pane,
-        segments: [
-          KitSegment(
-            "Changes", value: .changes, count: (model.status?.changeCount).flatMap { $0 == 0 ? nil : $0 }),
-          KitSegment("History", value: .history),
-        ]
-      )
-      .kitSegmentedStyle(idiom == .phone ? .wide : .automatic)
-      .padding(.horizontal, KitMetrics.gutter + 4)
+    // The pane scrolls on under the banner and the switch, the window's ground fading behind them.
+    Group {
       switch pane {
       case .changes: ChangesPane(model: model)
       case .history: HistoryPane(model: model)
       }
     }
-    .padding(.top, 8)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .kitEdgeBar(.top) {
+      VStack(alignment: .leading, spacing: 12) {
+        if model.isRemote {
+          OtherDeviceSecurityBanner().padding(.horizontal, KitMetrics.gutter + 4)
+        }
+        KitSegmented(
+          selection: $pane,
+          segments: [
+            KitSegment(
+              "Changes", value: .changes, count: (model.status?.changeCount).flatMap { $0 == 0 ? nil : $0 }),
+            KitSegment("History", value: .history),
+          ]
+        )
+        .kitSegmentedStyle(idiom == .phone ? .wide : .automatic)
+        .padding(.horizontal, KitMetrics.gutter + 4)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.top, 8)
+      .padding(.bottom, 12)
+    }
   }
 }
 
