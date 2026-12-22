@@ -128,6 +128,8 @@ private struct SecurityProtectionCard: View {
   private var repositories: LocalizedStringKey {
     #if os(macOS)
       "They stay in their folders, as git keeps them. Git doesn’t encrypt them: FileVault, in System Settings, does."
+    #elseif os(Android)
+      "They stay in this app’s folder, which other apps can’t read. Git doesn’t add encryption of its own."
     #else
       "They stay in this app’s folder, which the Files app shows. Git doesn’t add encryption of its own."
     #endif

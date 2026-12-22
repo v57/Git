@@ -2,7 +2,7 @@
   import CoreServices
 #elseif os(Windows)
   import WinSDK
-#elseif os(Linux)
+#elseif os(Linux) || os(Android)
   import SwiftUIPortability
 #endif
 import Foundation
@@ -17,7 +17,7 @@ public final class RepositoryWatcher: @unchecked Sendable {
   private let queue = DispatchQueue(label: "dev.v57.GitKit.watcher")
   #if os(macOS)
     private var stream: FSEventStreamRef?
-  #elseif os(Linux)
+  #elseif os(Linux) || os(Android)
     private var watcher: DirectoryWatcher?
   #elseif !os(Windows)
     private var timer: DispatchSourceTimer?
@@ -135,7 +135,7 @@ public final class RepositoryWatcher: @unchecked Sendable {
       }
       if DispatchQueue.getSpecific(key: Self.queueKey) != nil { stop() } else { queue.sync(execute: stop) }
     }
-  #elseif os(Linux)
+  #elseif os(Linux) || os(Android)
     public func start() {
       queue.sync {
         guard watcher == nil else { return }

@@ -85,7 +85,7 @@ struct NewRepositorySheet: View {
 
   var body: some View {
     KitSheet(title: "New Repository", meta: "On this device", systemImage: "plus.square", hue: .green) {
-      FormCard(footer: "An empty repository on main, in the Files app under Git.") {
+      FormCard(footer: OnThisDevice.newHint) {
         FormRow(
           "Name", systemImage: "folder", hue: .green,
           field: TextField("Repository", text: $name).autocorrectionDisabled().onSubmit(create))

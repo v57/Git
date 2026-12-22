@@ -20,7 +20,7 @@ let kits = String(Context.packageDirectory.split(whereSeparator: { $0 == "/" || 
 ///   (Sources/Git/GitMain.swift) links. Git.xcodeproj builds that file into Git.app with Resources (the icon, assets
 ///   and entitlements); on Linux and Windows the Git target below does.
 /// - GitApp: the Mac app, and the app on Linux and Windows.
-/// - GitMobileApp: the iPhone and iPad app.
+/// - GitMobileApp: the iPhone and iPad app, and the app on Android, which has no git command either.
 /// - GitUI: what both apps show: the diff's hunk cards and highlighting, the change kind badge, the message sheet and
 ///   the GitHub settings (the sign-in sheet is the libraries' GitHubUI, which Markdown shows too).
 /// - GitRemote: repositories on the user's other devices, for both apps: the vault's projects there, the SSH login
@@ -50,7 +50,7 @@ let package = Package(
       name: "GitEntry",
       dependencies: [
         .target(name: "GitApp", condition: .when(platforms: [.macOS, .linux, .windows])),
-        .target(name: "GitMobileApp", condition: .when(platforms: [.iOS])),
+        .target(name: "GitMobileApp", condition: .when(platforms: [.iOS, .android])),
       ],
       swiftSettings: appSettings),
     .target(
@@ -68,7 +68,7 @@ let package = Package(
         .product(name: "GitKit", package: kits), .product(name: "VaultKit", package: "Vault"),
         .product(name: "VaultUI", package: "Vault"), .product(name: "SSHKit", package: "SSH"),
         // Git in Swift, for network actions in the app. Elsewhere they stay with the git command.
-        .product(name: "GitEngine", package: kits, condition: .when(platforms: [.macOS, .iOS])),
+        .product(name: "GitEngine", package: kits, condition: .when(platforms: [.macOS, .iOS, .android])),
       ],
       swiftSettings: appSettings),
     .target(
@@ -106,14 +106,20 @@ for target in package.targets where target.name == "GitApp" {
 package.dependencies += [v57("SwiftUI")]
 // On Apple platforms `import Foundation` brings Combine (ObservableObject, @Published), URLSession and the file APIs
 // SwiftUIPortability adds along: every file gets them here too.
+#if V57_ANDROID
+// … and `import SwiftUI` brings Observation.
+let offAppleModules = ["Combine", "FoundationNetworking", "Observation", "SwiftUIPortability"]
+#else
+let offAppleModules = ["Combine", "FoundationNetworking", "SwiftUIPortability"]
+#endif
 let offAppleSettings =
   appSettings + [
     .unsafeFlags(
-      ["Combine", "FoundationNetworking", "SwiftUIPortability"].flatMap {
+      offAppleModules.flatMap {
         ["-Xfrontend", "-import-module", "-Xfrontend", $0]
       })
   ]
-for target in package.targets where ["GitEntry", "GitUI", "GitRemote", "GitApp"].contains(target.name) {
+for target in package.targets where ["GitEntry", "GitUI", "GitRemote", "GitApp", "GitMobileApp"].contains(target.name) {
   target.dependencies += [
     .product(name: "SwiftUI", package: "SwiftUI"), .product(name: "SwiftUIPortability", package: "SwiftUI"),
   ]
@@ -123,7 +129,7 @@ for target in package.targets where ["GitEntry", "GitUI", "GitRemote", "GitApp"]
     ]
   }
   // The host key fingerprints (SHA256).
-  if target.name == "GitRemote" { target.dependencies += [.product(name: "CryptoKit", package: "SwiftUI")] }
+  if ["GitRemote", "GitMobileApp"].contains(target.name) { target.dependencies += [.product(name: "CryptoKit", package: "SwiftUI")] }
   target.swiftSettings = offAppleSettings
 }
 // The entry point, Sources/Git/GitMain.swift, which the Xcode project builds on Apple platforms.

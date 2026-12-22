@@ -79,8 +79,8 @@ for target in package.targets where target.type == .regular || target.type == .e
     .unsafeFlags(["-Xfrontend", "-import-module", "-Xfrontend", "SwiftUIPortability"])
   ]
 }
-#if os(Linux)
-// zlib under Apple's module name for GitEngine (`apt install zlib1g-dev`).
+#if os(Linux) || V57_ANDROID
+// zlib under Apple's module name for GitEngine (`apt install zlib1g-dev`; Android's is in the NDK).
 package.targets.append(.systemLibrary(name: "zlib", path: "Sources/zlib", providers: [.apt(["zlib1g-dev"])]))
 for target in package.targets where target.name == "GitEngine" {
   target.dependencies.append("zlib")

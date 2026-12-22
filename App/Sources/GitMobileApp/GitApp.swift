@@ -197,6 +197,28 @@ struct OpenRepository: Hashable {
 }
 
 /// The sheets the repository list opens.
+/// Words for the repositories on this device. iPhone and iPad show the app's folder in the Files app; Android keeps it to
+/// the app.
+@MainActor enum OnThisDevice {
+  static var title: LocalizedStringKey {
+    switch KitDevice.name {
+    case "iPhone": "On This iPhone"
+    case "iPad": "On This iPad"
+    default: "On This \(KitDevice.name)"
+    }
+  }
+
+  #if os(iOS)
+    static var place: String { String(localized: "Files › Git") }
+    static let emptyHint: LocalizedStringKey = "Clone a repository or create one: it lives in the Files app, under Git."
+    static let newHint: LocalizedStringKey = "An empty repository on main, in the Files app under Git."
+  #else
+    static var place: String { String(localized: "On this device") }
+    static let emptyHint: LocalizedStringKey = "Clone a repository or create one: it lives in this app."
+    static let newHint: LocalizedStringKey = "An empty repository on main, in this app."
+  #endif
+}
+
 enum LibrarySheet: String, Identifiable {
   case clone, create, addRemote, settings
   var id: Self { self }
@@ -308,7 +330,7 @@ struct RepositoriesSidebar: View {
     ) {
       recentSection
       KitSection(
-        KitDevice.name == "iPhone" ? "On This iPhone" : "On This iPad",
+        OnThisDevice.title,
         meta: [String(localized: "\(local.count) repositories")], systemImage: "internaldrive",
         hue: .orange
       ) {
@@ -328,7 +350,7 @@ struct RepositoriesSidebar: View {
         }
         if local.isEmpty {
           // On iPhone this list is the first screen, so the first steps (the sample too) are offered here.
-          SectionEmptyActions("Clone a repository or create one: it lives in the Files app, under Git.") {
+          SectionEmptyActions(OnThisDevice.emptyHint) {
             Button("Clone Repository…", systemImage: "square.and.arrow.down") { sheet = .clone }
             Button("New Repository…", systemImage: "plus.square") { sheet = .create }
             Button("Try a Sample Repository", systemImage: "shippingbox") { SampleRepository.open { selection = $0 } }
@@ -505,7 +527,7 @@ struct RepositoriesSidebar: View {
   /// Its branch once its screen read it (since launch), else where its folder is.
   private func localSubtitle(_ id: RepositorySource.ID) -> String {
     let summary = status.summaries[id]
-    return summary?.branch ?? summary?.headOID.map { String($0.prefix(7)) } ?? String(localized: "Files › Git")
+    return summary?.branch ?? summary?.headOID.map { String($0.prefix(7)) } ?? OnThisDevice.place
   }
 
   /// What's running in a repository on this device, else its changes and commits to push and pull as its screen last

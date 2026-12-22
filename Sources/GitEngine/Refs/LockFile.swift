@@ -6,6 +6,11 @@ import Foundation
   private func systemWrite(_ descriptor: Int32, _ buffer: UnsafeRawPointer, _ count: Int) -> Int {
     Darwin.write(descriptor, buffer, count)
   }
+#elseif canImport(Android)
+  import Android
+  private func systemWrite(_ descriptor: Int32, _ buffer: UnsafeRawPointer, _ count: Int) -> Int {
+    write(descriptor, buffer, count)
+  }
 #else
   import Glibc
   private func systemWrite(_ descriptor: Int32, _ buffer: UnsafeRawPointer, _ count: Int) -> Int {
