@@ -74,7 +74,9 @@ private struct SecurityProtectionCard: View {
 
   /// What goes through iCloud, or nothing since the user turned it off in Settings ▸ Privacy.
   private var syncs: LocalizedStringKey {
-    VaultICloudStatus.shared.isOff
+    !VaultICloud.isSupported
+      ? "Nothing goes through iCloud from this device: it’s only on Apple devices."
+      : VaultICloudStatus.shared.isOff
       ? "Nothing goes through iCloud from this device: you turned it off in Privacy."
       : """
         Your repository list, groups, this level and each repository’s last status (its branch and the names \
