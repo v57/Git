@@ -48,7 +48,7 @@ let package = Package(
       swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")], ),
   ])
 
-#if os(Windows) || os(Linux)
+#if os(Windows) || os(Linux) || V57_ANDROID
 // Off Apple platforms CryptoKit and os are v57/SwiftUI's stand-ins, and the GitHub token is kept by VaultKit's
 // keychain (the Windows Credential Manager).
 package.dependencies += [v57("SwiftUI")]

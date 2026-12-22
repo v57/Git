@@ -99,7 +99,7 @@ for target in package.targets where target.name == "GitApp" {
   target.dependencies += [.product(name: "DevScreenshots", package: "Dev")]
 }
 
-#if os(Windows) || os(Linux)
+#if os(Windows) || os(Linux) || V57_ANDROID
 // Off Apple platforms SwiftUI, SwiftData and SQLite3 are v57/SwiftUI's, and SwiftUIPortability adds the Foundation
 // APIs swift-corelibs-foundation lacks. Only here: on Apple platforms the apps use Apple's frameworks, and
 // v57/SwiftUI (with its swift-syntax) stays out of the package graph Xcode resolves.
@@ -143,5 +143,13 @@ package.targets.append(
     name: "Git", dependencies: ["GitEntry", .product(name: "SwiftUI", package: "SwiftUI")],
     swiftSettings: offAppleSettings))
 package.products.append(.executable(name: "Git", targets: ["Git"]))
+#elseif V57_ANDROID
+// On Android the app is a shared library the Kotlin host loads (SwiftUI's Android/scripts/build-app --package-path
+// <this folder> --product GitAndroid).
+package.targets.append(
+  .target(
+    name: "Git", dependencies: ["GitEntry", .product(name: "SwiftUI", package: "SwiftUI")],
+    swiftSettings: offAppleSettings))
+package.products.append(.library(name: "GitAndroid", type: .dynamic, targets: ["Git"]))
 #endif
 #endif
