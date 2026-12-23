@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(Android)
+  import Android
+#endif
+
 /// A tiny HTTP server on 127.0.0.1 that serves the bare repositories under `root` through `git http-backend` (CGI),
 /// so clone, fetch and push run against real git.
 final class GitHTTPServer: @unchecked Sendable {
@@ -17,7 +21,7 @@ final class GitHTTPServer: @unchecked Sendable {
 
   init(root: URL) throws {
     self.root = root
-    #if canImport(Darwin)
+    #if canImport(Darwin) || os(Android)
       listener = socket(AF_INET, SOCK_STREAM, 0)
     #else
       listener = socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)

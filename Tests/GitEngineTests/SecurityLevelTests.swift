@@ -1,4 +1,8 @@
 import Foundation
+
+#if canImport(FoundationNetworking)
+  import FoundationNetworking
+#endif
 import GitKit
 import Testing
 
@@ -797,18 +801,20 @@ func git(_ arguments: [String], in directory: URL, environment: [String: String]
       components.scheme = "http"
       components.host = "127.0.0.1"
       forwarded.url = components.url
-      forwarding = URLSession.shared.dataTask(with: forwarded) { [self] data, response, error in
+      // Foundation's URLProtocol off Apple platforms isn't Sendable
+      nonisolated(unsafe) let this = self
+      forwarding = URLSession.shared.dataTask(with: forwarded) { data, response, error in
         if let error {
-          client?.urlProtocol(self, didFailWithError: error)
+          this.client?.urlProtocol(this, didFailWithError: error)
           return
         }
         let http = response as! HTTPURLResponse
         let answer = HTTPURLResponse(
-          url: request.url!, statusCode: http.statusCode, httpVersion: nil,
+          url: this.request.url!, statusCode: http.statusCode, httpVersion: nil,
           headerFields: http.allHeaderFields as? [String: String])!
-        client?.urlProtocol(self, didReceive: answer, cacheStoragePolicy: .notAllowed)
-        if let data { client?.urlProtocol(self, didLoad: data) }
-        client?.urlProtocolDidFinishLoading(self)
+        this.client?.urlProtocol(this, didReceive: answer, cacheStoragePolicy: .notAllowed)
+        if let data { this.client?.urlProtocol(this, didLoad: data) }
+        this.client?.urlProtocolDidFinishLoading(this)
       }
       forwarding?.resume()
     }

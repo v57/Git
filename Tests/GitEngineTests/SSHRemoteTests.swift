@@ -1,4 +1,8 @@
 import Foundation
+
+#if canImport(Android)
+  import Android
+#endif
 import GitKit
 import Testing
 
