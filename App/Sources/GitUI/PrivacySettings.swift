@@ -25,8 +25,8 @@ public struct PrivacySettingsPane<Features: View>: View {
             The servers your remotes name, such as GitHub, GitLab or your own. Each sees your IP address and how \
             you sign in, and receives what you push.
             """)
-        #if os(iOS)
-          // iPhone and iPad don't publish to GitHub (G-006).
+        #if os(iOS) || os(Android)
+          // iPhone, iPad and Android don't publish to GitHub (G-006).
           KitPrivacyParty(
             "GitHub", systemImage: "cloud", hue: .indigo,
             when: "When you sign in or open Settings ▸ GitHub.",
@@ -40,7 +40,7 @@ public struct PrivacySettingsPane<Features: View>: View {
               repository you asked for.
               """)
         #endif
-        #if !os(iOS)
+        #if !os(iOS) && !os(Android)
           KitPrivacyParty(
             "GitHub, for updates", systemImage: "arrow.down.circle", hue: .indigo,
             when: "When you choose Check for Updates, or once a day if that’s on above.",
@@ -62,7 +62,7 @@ public struct PrivacySettingsPane<Features: View>: View {
             Git connects straight to that device over SSH and runs git there. Its git then talks to its servers \
             with its own keys.
             """)
-        #if !os(iOS)
+        #if !os(iOS) && !os(Android)
           KitPrivacyParty(
             "Whatever your git setup names", systemImage: "terminal", hue: .gray,
             when: "At Use git, and where the app hands an action to git.",

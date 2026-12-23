@@ -46,7 +46,18 @@ private struct SecurityProtectionCard: View {
   }
 
   private func key(_ level: GitSecurityLevel) -> LocalizedStringKey {
-    switch (deviceKeyAsks, level == .useGit) {
+    guard VaultIdentity.canAskForPresence else {
+      return level == .useGit
+        ? """
+        Made on this device and sealed by its \(VaultIdentity.holder), which only the v57 apps here can open. It signs \
+        without asking. At Use git, servers don’t see it: git signs in with your own keys.
+        """
+        : """
+        Made on this device and sealed by its \(VaultIdentity.holder), which only the v57 apps here can open. It signs \
+        without asking.
+        """
+    }
+    return switch (deviceKeyAsks, level == .useGit) {
     case (true, true):
       """
       Made inside this device’s Secure Enclave, a chip nothing can copy it out of, not even this app. It signs only \
@@ -85,7 +96,19 @@ private struct SecurityProtectionCard: View {
   }
 
   private func signIn(_ level: GitSecurityLevel) -> LocalizedStringKey {
-    switch (VaultICloudStatus.shared.isOff, level == .useGit) {
+    guard VaultICloud.isSupported else {
+      return level == .useGit
+        ? """
+        Sealed by this device’s \(VaultIdentity.holder), for the v57 apps here only. At Use git, git gets it while it \
+        runs, and so can anything git runs.
+        """
+        : """
+        Sealed by this device’s \(VaultIdentity.holder), for the v57 apps here only. It’s used only inside the app, over \
+        HTTPS: git and anything git runs never get it, except git on another device once you accept switching a \
+        repository there to HTTPS.
+        """
+    }
+    return switch (VaultICloudStatus.shared.isOff, level == .useGit) {
     case (true, true):
       """
       Kept in the keychain the v57 apps share, on this device only. At Use git, git gets it while it runs, and so can \
@@ -243,9 +266,11 @@ private struct SecurityComparisonCard: View {
       KitSecurityComparison("Git", footer: "From Working Copy’s manual, November 2026.") {
         KitComparisonRow(
           "Your SSH key", systemImage: "key",
-          here: deviceKeyAsks
+          here: VaultIdentity.canAskForPresence && deviceKeyAsks
             ? "Always this device’s key, made in its Secure Enclave. It signs once you confirm with Face ID, Touch ID or your passcode."
-            : "Always this device’s key, made in its Secure Enclave. It signs without asking for Face ID or Touch ID.",
+            : VaultIdentity.canAskForPresence
+              ? "Always this device’s key, made in its Secure Enclave. It signs without asking for Face ID or Touch ID."
+              : "Always this device’s key, sealed by its \(VaultIdentity.holder). It signs without asking.",
           others: [
             ("Working Copy", "Keys it generates or you import, which can also be kept in the Secure Enclave, behind Face ID or Touch ID.")
           ])

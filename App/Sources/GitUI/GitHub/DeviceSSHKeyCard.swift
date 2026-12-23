@@ -15,7 +15,7 @@ public struct DeviceSSHKeyCard: View {
     if let key {
       FormCard(
         "SSH Key",
-        footer: "SSH remotes sign in with this device’s key, which never leaves its Secure Enclave. Add it to your account on the server once."
+        footer: "SSH remotes sign in with this device’s key, which never leaves it. Add it to your account on the server once."
       ) {
         GroupRow {
           VStack(alignment: .leading, spacing: 2) {
