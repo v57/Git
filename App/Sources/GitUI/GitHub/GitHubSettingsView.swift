@@ -36,7 +36,7 @@ public struct GitHubSettingsView: View {
       Text("Connect GitHub")
         .kitFont(.title2)
         .padding(.top, 4)
-      Text("Create repositories and push to GitHub with an account that stays inside Git. Other apps can’t read its token.")
+      Text("Create repositories and push to GitHub with one sign-in for your v57 apps. Other apps can’t read its token.")
         .foregroundStyle(.kitSecondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: 400)
