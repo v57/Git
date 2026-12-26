@@ -1,0 +1,34 @@
+{
+  "continueOnFailure" : false,
+  "id" : "release-android",
+  "name" : "Release (Android, GitHub)",
+  "steps" : [
+    {
+      "id" : "check-android",
+      "kind" : "release",
+      "name" : "Check · Android",
+      "parallel" : false,
+      "platform" : "android",
+      "releaseStep" : "check",
+      "runner" : "mac"
+    },
+    {
+      "id" : "archive-android",
+      "kind" : "release",
+      "name" : "Archive · Android",
+      "parallel" : false,
+      "platform" : "android",
+      "releaseStep" : "archive",
+      "runner" : "mac"
+    },
+    {
+      "id" : "github",
+      "kind" : "release",
+      "name" : "GitHub Release",
+      "parallel" : false,
+      "releaseStep" : "github",
+      "runner" : "mac"
+    }
+  ],
+  "trigger" : {}
+}

@@ -74,6 +74,15 @@
       "runner" : "vm:Ubuntu"
     },
     {
+      "id" : "archive-android",
+      "kind" : "release",
+      "name" : "Archive · Android",
+      "parallel" : false,
+      "platform" : "android",
+      "releaseStep" : "archive",
+      "runner" : "mac"
+    },
+    {
       "id" : "bundle",
       "kind" : "release",
       "name" : "Result Archive",
