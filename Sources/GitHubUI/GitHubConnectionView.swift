@@ -80,6 +80,7 @@ private struct GitHubTile: View {
   let size: CGFloat
   var isPulsing = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.kitAnimates) private var animates
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
@@ -91,7 +92,7 @@ private struct GitHubTile: View {
       .overlay(shape.strokeBorder(.white.opacity(0.12)))
       .shadow(color: .black.opacity(0.12), radius: 6, y: 4)
       .background {
-        if isPulsing && !reduceMotion {
+        if isPulsing && !reduceMotion && animates {
           TimelineView(.animation) { context in
             let progress = context.date.timeIntervalSinceReferenceDate
               .truncatingRemainder(dividingBy: 1.6) / 1.6
@@ -117,7 +118,9 @@ private struct DashedLine: View {
 
 /// Marching dashes and a dot easing from the app to GitHub, over and over.
 private struct WaitingLine: View {
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.accessibilityReduceMotion) private var reducesMotion
+  @Environment(\.kitAnimates) private var animates
+  private var reduceMotion: Bool { reducesMotion || !animates }
 
   var body: some View {
     TimelineView(.animation(paused: reduceMotion)) { context in
@@ -176,6 +179,7 @@ private struct ConnectedLine: View {
 private struct FailedLine: View {
   @State private var shown = false
   @State private var shakes = 0
+  @Environment(\.kitAnimates) private var animates
 
   var body: some View {
     ZStack {
@@ -204,7 +208,7 @@ private struct FailedLine: View {
     .task {
       withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { shown = true }
       try? await Task.sleep(for: .milliseconds(400))
-      shakes += 1
+      if animates { shakes += 1 }
     }
   }
 }
