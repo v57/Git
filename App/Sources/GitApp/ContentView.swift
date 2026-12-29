@@ -25,6 +25,21 @@ struct ContentView: View {
   /// The repository whose screen is up; at launch, before one is shown, the selection itself.
   private var screenPath: String? { selectedPath == nil ? nil : shownPath ?? selectedPath }
 
+  /// What the detail column shows, for its page change. One screen for every repository: only what isn't one is
+  /// another page.
+  private var detailPage: String {
+    if library.showsAllRepositories { return "all" }
+    guard let path = screenPath else { return "welcome" }
+    return library.loadedSession(for: path) == nil ? "connection \(path)" : "repository"
+  }
+
+  /// The open screen's colour, its title's.
+  private var pageHue: Hue? {
+    if library.showsAllRepositories { return .indigo }
+    guard let path = screenPath, library.loadedSession(for: path) != nil else { return nil }
+    return library.viewState(for: path).mode.screen.hue
+  }
+
   var body: some View {
     @Bindable var library = library
     NavigationSplitView(columnVisibility: $columns) {
@@ -36,7 +51,6 @@ struct ContentView: View {
       Group {
         if library.showsAllRepositories {
           AllRepositoriesView(selection: $selectedPath)
-            .transition(.page)
         } else if let path = screenPath {
           // One screen for every repository: as another comes in, each title, count, card and row animates to its
           // values instead of the whole pane fading.
@@ -45,7 +59,6 @@ struct ContentView: View {
           } else {
             // On another device, while it connects or after it couldn't.
             RemoteConnectionScreen(key: path)
-              .transition(.page)
           }
         } else {
           // No repository open: the welcome (clone, open, recents) is the main screen.
@@ -53,8 +66,10 @@ struct ContentView: View {
             .kitToolbar("Git") { EmptyView() } tools: {}
         }
       }
+      .kitPageChange(detailPage)
       .kitSidebarToggle(columnVisibility: $columns)
     }
+    .kitPageHue(pageHue)
     .kitWindowMinimum(width: 1100, height: 600)
     .onChange(of: library.requestedSelection, initial: true) { _, path in
       guard let path else { return }
@@ -203,12 +218,8 @@ struct RepositoryScreen: View {
       if session.repository.isRemote {
         OtherDeviceSecurityBanner().padding(.horizontal, KitMetrics.gutter).padding(.top, 8)
       }
-      ZStack {
-        content
-          .id(screenID)
-          .transition(.page)
-      }
-      .animation(.kit, value: screenID)
+      content
+        .kitPageChange(screenID)
     }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       // The commit toast (Undo, Push), for this repository only.
@@ -333,23 +344,27 @@ private struct HistorySearch: ViewModifier {
   @Binding var text: String
   let session: RepositorySession
 
+  /// The same view whether the search is on or not: another one would be a new screen, and the old page would go
+  /// without its change.
   func body(content: Content) -> some View {
-    if isOn {
-      content
-        .task(id: text) {
-          // Search as you type, after a short pause.
-          try? await Task.sleep(for: .milliseconds(300))
-          guard !Task.isCancelled else { return }
-          let trimmed = text.trimmingCharacters(in: .whitespaces)
-          var query = session.logQuery
-          query.search = trimmed.isEmpty ? nil : trimmed
-          query.searchField = .any
-          if query != session.logQuery { session.logQuery = query }
-        }
-        .onAppear { text = session.logQuery.search ?? "" }
-    } else {
-      content
-    }
+    content
+      .task(id: Query(isOn: isOn, text: text)) {
+        guard isOn else { return }
+        // Search as you type, after a short pause.
+        try? await Task.sleep(for: .milliseconds(300))
+        guard !Task.isCancelled else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        var query = session.logQuery
+        query.search = trimmed.isEmpty ? nil : trimmed
+        query.searchField = .any
+        if query != session.logQuery { session.logQuery = query }
+      }
+      .onChange(of: isOn, initial: true) { if isOn { text = session.logQuery.search ?? "" } }
+  }
+
+  private struct Query: Equatable {
+    var isOn: Bool
+    var text: String
   }
 }
 

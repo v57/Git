@@ -54,7 +54,6 @@ struct RepositoryScreen: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(.kitWindow)
     .kitPane(.content)
     .kitToolbar(source.name, title: {
       RepositoryTitle(model: model)

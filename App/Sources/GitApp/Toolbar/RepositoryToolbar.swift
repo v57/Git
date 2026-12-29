@@ -62,8 +62,24 @@ struct RepositoryToolbar {
     }
   }
 
-  private var titleHue: Hue {
-    switch screen {
+  private var titleHue: Hue { screen.hue }
+}
+
+extension RepositoryMode {
+  /// The mode's screen, while no operation waits.
+  var screen: RepositoryScreenKind {
+    switch self {
+    case .changes: .changes
+    case .history: .history
+    case .stashes: .stashes
+    }
+  }
+}
+
+extension RepositoryScreenKind {
+  /// The screen's colour: its title's tile and the light behind it.
+  var hue: Hue {
+    switch self {
     case .changes: .orange
     case .history: .blue
     case .stashes: .indigo

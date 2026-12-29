@@ -99,6 +99,8 @@ struct RepositoriesView: View {
     Group {
       if idiom == .phone { stack } else { split }
     }
+    // A repository's title is orange; the welcome has no colour of its own.
+    .kitPageHue(selection == nil ? nil : .orange)
     .task { Task { await AutoFetch.shared.fetchAtStartup(local.repositories) } }
     .task {
       #if DEBUG
@@ -151,11 +153,14 @@ struct RepositoriesView: View {
         NavigationStack { SettingsScreen { showsSettings = false } }
       } else {
         NavigationStack {
-          if let source = sources.first(where: { $0.id == selection }) {
-            RepositoryScreen(source: source).id(source.id)
-          } else {
-            RepositoriesWelcome(sources: sources.filter(isListed), selection: $selection, sheet: $sheet)
+          Group {
+            if let source = sources.first(where: { $0.id == selection }) {
+              RepositoryScreen(source: source)
+            } else {
+              RepositoriesWelcome(sources: sources.filter(isListed), selection: $selection, sheet: $sheet)
+            }
           }
+          .kitPageChange(selection)
         }
         .kitSidebarToggle(columnVisibility: $columnVisibility)
       }
