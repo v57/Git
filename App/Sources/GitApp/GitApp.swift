@@ -26,7 +26,10 @@ public struct GitApp: App {
       let syncs = true
     #endif
     // The repository list syncs with the other v57 apps and devices through the vault.
-    if syncs { Vault.shared.startSync() }
+    if syncs {
+      Vault.shared.startSync()
+      VaultInterface.follow()
+    }
     // Personal's GitHub sign-in hands git its token at launch, as before accounts.
     _ = GitHubAccount.app
     // Network actions follow Settings ▸ Security.

@@ -29,6 +29,7 @@ struct SettingsView: View {
       SettingsPane("Privacy", systemImage: "hand.raised", hue: .blue) {
         PrivacySettingsPane { UpdateCheckCard(updater: updater) }
       }
+      KitInterfacePane()
       SettingsPane("Accounts", systemImage: "person.2", hue: .indigo, section: "v57", id: SettingsKeys.accountsPane) {
         VaultAccountsSettings()
       }

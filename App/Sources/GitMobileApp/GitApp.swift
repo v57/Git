@@ -16,6 +16,7 @@ public struct GitApp: App {
   public init() {
     // The devices and their projects sync on their own, and this device shows up on the others to be let in.
     Vault.shared.startSync()
+    VaultInterface.follow()
     try? Vault.shared.store?.publishDeviceKey()
     GitSecurity.install()
   }

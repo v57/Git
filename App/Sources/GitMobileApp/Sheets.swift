@@ -229,6 +229,7 @@ struct SettingsScreen: View {
       SettingsPane("GitHub", systemImage: "cloud", hue: .indigo) { GitHubSettingsView() }
       SettingsPane("Security", systemImage: "lock.shield", hue: .green) { SecuritySettingsPane() }
       SettingsPane("Privacy", systemImage: "hand.raised", hue: .blue) { PrivacySettingsPane() }
+      KitInterfacePane()
       SettingsPane("Devices", systemImage: "laptopcomputer", hue: .blue, section: "v57") { VaultDevicesSettings() }
     } footer: {
       DeviceKeyCopyButton()
