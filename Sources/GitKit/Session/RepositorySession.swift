@@ -301,7 +301,7 @@ public final class RepositorySession {
         .joined(separator: ",")
       if key != historyKey {
         historyKey = key
-        await reloadHistory()
+        await refreshHistory()
       }
     } catch {
       _ = try? await branches
@@ -374,6 +374,31 @@ public final class RepositorySession {
     hasMoreCommits = true
     isLoadingCommits = false
     await loadMoreCommits()
+  }
+
+  /// Loads the history again, as far as it was loaded, and shows the commits it has until the new ones are there: a list
+  /// that empties for a moment flashes.
+  private func refreshHistory() async {
+    guard !commits.isEmpty else { return await reloadHistory() }
+    historyGeneration += 1
+    let generation = historyGeneration
+    // Nothing more is appended to the old list meanwhile.
+    hasMoreCommits = false
+    isLoadingCommits = false
+    let limit = max(Self.pageSize, commits.count)
+    do {
+      let page = try await repository.log(logQuery, skip: 0, limit: limit)
+      let layout = logQuery.showsGraph ? await Task.detached { CommitGraph.layout(page) }.value : []
+      guard generation == historyGeneration else { return }
+      commits = page
+      graph = layout
+      hasMoreCommits = page.count == limit && logQuery.searchField != .sha
+    } catch {
+      guard generation == historyGeneration else { return }
+      commits = []
+      graph = []
+      report(error, title: String(localized: "Couldn't load history"))
+    }
   }
 
   /// Loads the next page of history.

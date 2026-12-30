@@ -88,7 +88,9 @@ struct ChangeDetailView: View {
       case .noChanges:
         EmptyState(systemImage: "equal", title: "No Changes").transition(.page)
       case .noFile:
+        // Late: a repository that just opened picks its first file a moment later.
         EmptyState(systemImage: "doc.text", title: "No File Selected", message: "Pick a file to see its changes.")
+          .kitAppearDelay()
           .transition(.page)
       case .loading:
         // Shown only when a load takes a while: a quick one goes straight to the diff.

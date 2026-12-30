@@ -17,7 +17,9 @@ struct CommitInspector: View {
           .id(commit.id)
           .transition(.detail)
       } else {
+        // Late: the history that just opened picks its first commit once it has loaded.
         EmptyState(systemImage: "clock", title: "No Commit Selected", message: "Pick a commit to see what it changed.")
+          .kitAppearDelay()
           .kitPane(.secondary)
           .transition(.opacity)
       }

@@ -219,12 +219,13 @@ struct RepositoryScreen: View {
         OtherDeviceSecurityBanner().padding(.horizontal, KitMetrics.gutter).padding(.top, 8)
       }
       content
-        .kitPageChange(screenID)
     }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       // The commit toast (Undo, Push), for this repository only.
       .kitToasts()
       .kitToolbar(title) { toolbar.titleView } tools: { toolbar.tools }
+      // Round the toolbar: its words change with the page's, and the tools both pages have slide to their places.
+      .kitPageChange(screenID)
       .modifier(HistorySearch(isOn: kind == .history, text: $search, session: session))
       .onChange(of: session.revision) {
         library.updateSummary(library.key(of: session), from: session)
@@ -356,7 +357,8 @@ private struct HistorySearch: ViewModifier {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         var query = session.logQuery
         query.search = trimmed.isEmpty ? nil : trimmed
-        query.searchField = .any
+        // Nothing typed is no other search: a changed query loads the history again.
+        if !trimmed.isEmpty { query.searchField = .any }
         if query != session.logQuery { session.logQuery = query }
       }
       .onChange(of: isOn, initial: true) { if isOn { text = session.logQuery.search ?? "" } }

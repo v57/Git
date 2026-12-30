@@ -95,6 +95,7 @@ private struct ChangeList: View {
           LiveIcon(systemImage: "pencil", hue: .gray, status: .working)
             .frame(maxWidth: .infinity)
             .padding(.top, 40)
+            .kitAppearDelay()
         }
       }
       .padding(KitMetrics.gutter)
